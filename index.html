@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Sijil Berhenti Sekolah SK Bukit Tongkat V1.0</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= APLIKASI (disembunyikan semasa cetakan) ================= -->
+<div id="app" class="no-print">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img id="brandLogo" alt="" class="brand-logo">
+      <div>
+        <div class="brand-title">SIJIL BERHENTI<br>SEKOLAH</div>
+        <div class="brand-sub">SK Bukit Tongkat · V1.0</div>
+      </div>
+    </div>
+    <nav class="menu" id="menu">
+      <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg><span>Dashboard</span></button>
+      <button class="nav-item" data-view="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 100-6M22 21c0-3-2-5-5-5.5"/></svg><span>Data Murid</span></button>
+      <button class="nav-item" data-view="import"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Import CSV Murid</span></button>
+      <button class="nav-item" data-view="generate"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Jana Sijil</span></button>
+      <button class="nav-item" data-view="preview"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Pratonton dan Cetakan</span></button>
+      <button class="nav-item" data-view="records"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg><span>Rekod Sijil</span></button>
+      <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Tetapan Sekolah</span></button>
+    </nav>
+    <div class="side-foot">
+      <div id="selMini" class="sel-mini">0 murid dipilih</div>
+      <div class="side-note">Data disimpan setempat (IndexedDB) pada pelayar ini sahaja.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>SISTEM SIJIL BERHENTI SEKOLAH SK BUKIT TONGKAT V1.0</h1>
+        <p id="viewTitle">Dashboard</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost" id="btnTopBackup" title="Muat turun sandaran JSON">Sandaran JSON</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <section class="view active" id="view-dashboard">
+      <div class="hero card">
+        <div>
+          <h2>Mulakan dengan templat CSV 31 lajur</h2>
+          <p>Muat turun templat, isi maklumat murid, kemudian upload semula. Sijil dijana automatik mengikut reka bentuk asal SK Bukit Tongkat.</p>
+        </div>
+        <div class="hero-btns">
+          <button class="btn big primary" id="btnTemplateDash">⬇ MUAT TURUN TEMPLAT CSV MURID</button>
+          <button class="btn big outline" id="btnGotoImport">⬆ UPLOAD CSV MURID</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Jumlah Murid</span><b id="statTotal">0</b></div>
+        <div class="stat good"><span class="stat-label">Maklumat Lengkap</span><b id="statComplete">0</b></div>
+        <div class="stat warn"><span class="stat-label">Maklumat Belum Lengkap</span><b id="statIncomplete">0</b></div>
+        <div class="stat blue"><span class="stat-label">Sijil Sedia Cetak</span><b id="statReady">0</b></div>
+        <div class="stat gray"><span class="stat-label">Sijil Telah Dicetak</span><b id="statPrinted">0</b></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Aliran kerja</h3>
+          <ol class="steps">
+            <li>Klik <b>MUAT TURUN TEMPLAT CSV MURID</b>.</li>
+            <li>Isi maklumat murid dalam templat (100 baris disediakan).</li>
+            <li>Menu <b>Import CSV Murid</b> → pilih fail CSV.</li>
+            <li>Klik <b>SEMAK DATA</b>, kemudian <b>IMPORT DAN SIMPAN</b>.</li>
+            <li>Menu <b>Jana Sijil</b> → pilih bilangan murid lengkap.</li>
+            <li>Klik <b>PRATONTON SIJIL DIPILIH</b>.</li>
+            <li>Klik <b>CETAK SIJIL DIPILIH</b> atau <b>MUAT TURUN PDF DIPILIH</b>.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Ringkasan mengikut kelas</h3>
+          <div class="tbl-wrap small">
+            <table class="data">
+              <thead><tr><th>Kelas</th><th class="c">Murid</th><th class="c">Lengkap</th><th class="c">Belum</th><th class="c">Dicetak</th></tr></thead>
+              <tbody id="classSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card note-card">
+        <b>Keselamatan data:</b> maklumat murid adalah data peribadi. Semua import dan penyimpanan dibuat secara setempat dalam pelayar ini (IndexedDB). Tiada data dihantar ke pelayan luar. Data hanya wujud pada pelayar/peranti ini — buat <b>sandaran JSON</b> secara berkala (Tetapan Sekolah).
+      </div>
+    </section>
+
+    <!-- ===================== DATA MURID ===================== -->
+    <section class="view" id="view-students">
+      <div class="card">
+        <div class="toolbar">
+          <input type="search" id="stSearch" placeholder="Cari nama / No. KP / No. sijil / kelas…">
+          <select id="stKelas"><option value="">Semua kelas</option></select>
+          <select id="stStatus">
+            <option value="">Semua status</option>
+            <option value="lengkap">Lengkap</option>
+            <option value="belum">Belum Lengkap</option>
+            <option value="sedia">Sedia Cetak</option>
+            <option value="dicetak">Telah Dicetak</option>
+            <option value="gagal">Semakan Gagal</option>
+          </select>
+          <button class="btn" id="stSort" title="Tukar susunan nama">Nama A → Z</button>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="btnSelReady">Pilih semua lengkap</button>
+          <button class="btn" id="btnSelNone">Nyahpilih semua</button>
+          <span class="sel-count" id="selCount">0 dipilih</span>
+          <span class="grow"></span>
+          <button class="btn" id="btnAddStudent">+ Tambah murid</button>
+          <button class="btn" id="btnExportFilter">Eksport CSV (senarai ini)</button>
+          <button class="btn primary" id="btnStGen">Ke Jana Sijil →</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data">
+            <thead><tr>
+              <th class="c w40"><input type="checkbox" id="stCheckAll" title="Pilih semua yang sedia pada halaman ini"></th>
+              <th class="c w50">Bil</th><th>Nama Murid</th><th>Kelas</th><th>Status</th><th class="w220">Tindakan</th>
+            </tr></thead>
+            <tbody id="studentsBody"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="stPager"></div>
+        <p class="hint">Hanya murid yang <b>lengkap &amp; lulus semakan</b> boleh dipilih untuk cetakan. Tuding pada status untuk melihat medan yang belum diisi.</p>
+      </div>
+    </section>
+
+    <!-- ===================== IMPORT CSV ===================== -->
+    <section class="view" id="view-import">
+      <div class="card">
+        <h3>1. Templat CSV</h3>
+        <p class="hint">Templat mempunyai 31 lajur tepat dan 100 baris kosong (UTF-8 dengan BOM, boleh dibuka dalam Excel / Google Sheets). Tarikh: <b>DD/MM/YYYY</b>. Format lajur No. KP, No. Sijil Lahir dan tarikh sebagai <b>Text</b> dalam Excel sebelum menaip.</p>
+        <button class="btn big primary" id="btnTemplateImport">⬇ MUAT TURUN TEMPLAT CSV MURID</button>
+      </div>
+
+      <div class="card">
+        <h3>2. Upload CSV murid</h3>
+        <label class="drop" id="dropZone">
+          <input type="file" id="fileCsv" accept=".csv,text/csv,.txt" hidden>
+          <span class="btn big outline">⬆ UPLOAD CSV MURID</span>
+          <span class="drop-hint">atau seret dan lepaskan fail CSV di sini</span>
+        </label>
+        <div id="impFileInfo" class="file-info" hidden></div>
+
+        <div class="opts">
+          <div>
+            <b>Jika rekod pendua (No. KP sama) wujud dalam sistem:</b>
+            <label><input type="radio" name="dupMode" value="skip" checked> Langkau (disyorkan)</label>
+            <label><input type="radio" name="dupMode" value="overwrite"> Timpa rekod sedia ada</label>
+            <label><input type="radio" name="dupMode" value="new"> Import juga sebagai rekod baharu</label>
+          </div>
+          <div>
+            <label class="chk"><input type="checkbox" id="optDefaults" checked> Isi nilai lalai (cth. TIDAK BERKENAAN, BAIK) bagi lajur yang kosong — ikut Tetapan Sekolah</label>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn primary" id="btnCheck" disabled>SEMAK DATA</button>
+          <button class="btn good" id="btnImport" disabled>IMPORT DAN SIMPAN</button>
+          <button class="btn" id="btnImpCancel" disabled>BATAL</button>
+        </div>
+        <div class="progress" id="impProgress" hidden><div></div></div>
+      </div>
+
+      <div class="card" id="impResult" hidden>
+        <h3>3. Hasil semakan</h3>
+        <div id="impHeaderMsg"></div>
+        <div class="chips" id="impSummary"></div>
+        <div class="toolbar">
+          <span>Tapis:</span>
+          <div class="seg" id="impFilter">
+            <button class="active" data-f="all">Semua</button>
+            <button data-f="ERROR">Ralat</button>
+            <button data-f="INCOMPLETE">Belum lengkap</button>
+            <button data-f="DUP">Pendua</button>
+            <button data-f="OK">Sah</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data">
+            <thead><tr><th class="w60">Baris CSV</th><th class="w110">Status</th><th>Nama</th><th>No. KP</th><th>Kelas</th><th>Catatan</th><th class="w80"></th></tr></thead>
+            <tbody id="impBody"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="impPager"></div>
+      </div>
+    </section>
+
+    <!-- ===================== JANA SIJIL ===================== -->
+    <section class="view" id="view-generate">
+      <div class="card">
+        <h3>Pilih bilangan murid untuk dicetak</h3>
+        <p class="hint">Hanya murid <b>lengkap &amp; lulus semakan</b> dipilih, mengikut susunan nama A–Z. Anda juga boleh memilih murid secara manual (checkbox) di menu <b>Data Murid</b>.</p>
+        <div class="gen-grid">
+          <label>Kelas
+            <select id="genKelas"><option value="">Semua kelas</option></select>
+          </label>
+          <div class="presets" id="genPresets">
+            <label><input type="radio" name="genN" value="1"> 1 murid</label>
+            <label><input type="radio" name="genN" value="5"> 5 murid</label>
+            <label><input type="radio" name="genN" value="10"> 10 murid</label>
+            <label><input type="radio" name="genN" value="20"> 20 murid</label>
+            <label><input type="radio" name="genN" value="30"> 30 murid</label>
+            <label><input type="radio" name="genN" value="50"> 50 murid</label>
+            <label><input type="radio" name="genN" value="all" checked> Semua murid lengkap</label>
+            <label><input type="radio" name="genN" value="custom"> Bilangan tersuai: <input type="number" id="genCustom" min="1" step="1" placeholder="cth. 25"></label>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="btnGenApply">PILIH MURID</button>
+          <button class="btn" id="btnGenClear">NYAHPILIH SEMUA</button>
+        </div>
+        <div id="genInfo" class="gen-info"></div>
+        <div id="genWarn" class="warn-box" hidden></div>
+      </div>
+
+      <div class="card">
+        <h3>Murid dipilih untuk cetakan: <span id="genCount">0</span></h3>
+        <ul class="sel-list" id="genList"></ul>
+        <div class="btn-row">
+          <button class="btn big primary" id="btnGenPreview">PRATONTON SIJIL DIPILIH</button>
+          <button class="btn big good" id="btnGenPrint">CETAK SIJIL DIPILIH</button>
+          <button class="btn big dark" id="btnGenPdf">MUAT TURUN PDF DIPILIH</button>
+        </div>
+        <p class="hint"><b>Cetak:</b> membuka satu dialog cetakan pelayar (pilih pencetak, atau “Save as PDF” — itu dilakukan oleh dialog pelayar). <b>Muat turun PDF:</b> sistem menjana satu fail PDF sebenar dan memuat turunnya terus.</p>
+      </div>
+    </section>
+
+    <!-- ===================== PRATONTON ===================== -->
+    <section class="view" id="view-preview">
+      <div class="card">
+        <div class="toolbar pv-bar">
+          <button class="btn" id="pvPrev">‹ Sebelumnya</button>
+          <select id="pvSelect" class="grow"></select>
+          <button class="btn" id="pvNext">Seterusnya ›</button>
+          <span id="pvCounter" class="sel-count">0 / 0</span>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="pvEdit">EDIT</button>
+          <button class="btn good" id="pvPrint">CETAK SIJIL DIPILIH</button>
+          <button class="btn dark" id="pvPdf">MUAT TURUN PDF DIPILIH</button>
+        </div>
+      </div>
+      <div class="pv-stage" id="pvStage"></div>
+      <div class="card empty" id="pvEmpty" hidden>Tiada sijil dipilih. Pergi ke <b>Jana Sijil</b> atau <b>Data Murid</b> untuk memilih murid yang lengkap.</div>
+    </section>
+
+    <!-- ===================== REKOD SIJIL ===================== -->
+    <section class="view" id="view-records">
+      <div class="card">
+        <h3>Rekod sijil</h3>
+        <div class="toolbar">
+          <input type="search" id="rcSearch" placeholder="Cari nama / No. sijil…">
+          <select id="rcStatus">
+            <option value="">Semua sijil</option>
+            <option value="belum">Belum dicetak</option>
+            <option value="dicetak">Telah dicetak</option>
+          </select>
+          <span class="grow"></span>
+          <button class="btn" id="btnExportSel">Eksport CSV (dipilih)</button>
+          <button class="btn primary" id="btnExportAll">Eksport CSV (semua murid)</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data">
+            <thead><tr><th class="w50 c">Bil</th><th class="w140">No. Sijil</th><th>Nama Murid</th><th>Kelas</th><th>Tarikh Berhenti</th><th>Cetakan</th><th class="w240">Tindakan</th></tr></thead>
+            <tbody id="rcBody"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="rcPager"></div>
+      </div>
+      <div class="card">
+        <h3>Log aktiviti</h3>
+        <div class="tbl-wrap small">
+          <table class="data">
+            <thead><tr><th class="w180">Tarikh / masa</th><th class="w110">Jenis</th><th class="w80 c">Bilangan</th><th>Catatan</th></tr></thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TETAPAN ===================== -->
+    <section class="view" id="view-settings">
+      <div class="card">
+        <h3>Maklumat sekolah (kepala surat)</h3>
+        <div class="form-grid">
+          <label>Nama sekolah<input id="sc_name"></label>
+          <label>Kod sekolah<input id="sc_code"></label>
+          <label>Alamat (baris 1)<input id="sc_addr1"></label>
+          <label>Alamat (baris 2)<input id="sc_addr2"></label>
+          <label>Tel / Fax<input id="sc_tel"></label>
+          <label>Jawatan penandatangan<input id="sc_hmTitle"></label>
+          <label>Baris cop 1 (bawah Guru Besar)<input id="sc_hmLine1"></label>
+          <label>Baris cop 2<input id="sc_hmLine2"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Logo sekolah</h3>
+        <div class="logo-box">
+          <div class="logo-prev"><img id="logoPreview" alt="Logo sekolah"></div>
+          <div class="logo-ctl">
+            <input type="file" id="fileLogo" accept="image/png,image/jpeg,image/webp" hidden>
+            <div class="btn-row">
+              <button class="btn primary" id="btnLogo">UPLOAD LOGO SEKOLAH</button>
+              <button class="btn" id="btnLogoReset">Guna logo lalai</button>
+              <button class="btn" id="btnLogoRemove">Buang logo</button>
+            </div>
+            <label>Saiz logo pada sijil: <b id="logoSizeVal">25.7</b> mm
+              <input type="range" id="logoSize" min="15" max="42" step="0.5" value="25.7">
+            </label>
+            <p class="hint" id="logoStatus"></p>
+            <p class="hint">Format PNG, JPG atau WebP. Nisbah asal dikekalkan. Logo disimpan setempat dan dipaparkan pada setiap sijil.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Paparan sijil</h3>
+        <div class="form-grid">
+          <label class="chk"><input type="checkbox" id="optUpper"> Paparkan data murid dalam HURUF BESAR pada sijil</label>
+          <label>Format tarikh pada sijil
+            <select id="optDateFmt"><option value="DMY">DD/MM/YYYY (cth. 15/11/2026)</option><option value="LONG">15 NOVEMBER 2026</option></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Medan wajib &amp; nilai lalai</h3>
+        <p class="hint">Medan wajib yang kosong menjadikan murid <b>BELUM LENGKAP</b>. Medan pilihan (sumbangan, jawatan kokurikulum) boleh dibiarkan kosong. <b>Nilai lalai</b> (cth. TIADA, TIDAK BERKENAAN) diisi semasa import jika lajur CSV kosong dan pilihan tersebut diaktifkan.</p>
+        <div class="tbl-wrap">
+          <table class="data">
+            <thead><tr><th class="w50 c">#</th><th>Lajur CSV</th><th>Medan</th><th class="c w80">Wajib</th><th class="w260">Nilai lalai</th></tr></thead>
+            <tbody id="reqBody"></tbody>
+          </table>
+        </div>
+        <div class="btn-row"><button class="btn" id="btnReqReset">Pulihkan tetapan asal medan</button></div>
+      </div>
+
+      <div class="card sticky-save">
+        <button class="btn big primary" id="btnSaveSettings">SIMPAN TETAPAN</button>
+        <span id="settingsMsg" class="hint"></span>
+      </div>
+
+      <div class="card">
+        <h3>Sandaran &amp; data</h3>
+        <div class="btn-row">
+          <button class="btn primary" id="btnBackup">Eksport sandaran JSON</button>
+          <input type="file" id="fileBackup" accept=".json,application/json" hidden>
+          <button class="btn" id="btnRestore">Import sandaran JSON</button>
+          <button class="btn danger" id="btnWipe">Padam semua data murid</button>
+        </div>
+        <p class="hint warn-text">⚠ Data disimpan dalam IndexedDB pada pelayar/peranti ini sahaja. Jika data pelayar dipadam atau komputer ditukar, data hilang. Buat sandaran JSON secara berkala dan simpan di tempat selamat.</p>
+        <p class="hint">Kod sistem disusun dalam lapisan storan berasingan supaya boleh dinaik taraf kepada Google Sheets + Apps Script pada masa hadapan (lihat bahagian <code>STORAN</code> dalam <code>script.js</code>).</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modalRoot" class="no-print"></div>
+<div id="toastRoot" class="no-print"></div>
+
+<!-- Kawasan cetakan: hanya ini dipaparkan semasa window.print() -->
+<div id="printArea"></div>
+<!-- Pentas luar skrin untuk penjanaan PDF -->
+<div id="renderStage" class="no-print"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
